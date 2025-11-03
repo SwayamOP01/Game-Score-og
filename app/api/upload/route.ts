@@ -170,11 +170,12 @@ export async function POST(req: Request) {
       userId,
       game,
       region,
-      videoUrl: relPath,
+      clipPath: relPath,
       status: "completed",
       summary,
       statsJson: JSON.stringify(stats),
       cheatFlag,
+
       cheatScore,
     },
   });

@@ -19,11 +19,22 @@ export async function POST(req: Request) {
     console.timeEnd("signup_handler");
     return NextResponse.json({ error: "Password too short" }, { status: 400 });
   }
-  const exists = await prisma.user.findUnique({ where: { email } });
-  if (exists) return NextResponse.json({ error: "Email already registered" }, { status: 400 });
-  const hash = await bcrypt.hash(password, 10);
-  const user = await prisma.user.create({ data: { email, passwordHash: hash } });
-  console.timeEnd("signup_handler");
-  console.info("/api/auth/signup: created user", { id: user.id, email: user.email });
-  return NextResponse.json({ id: user.id, email: user.email });
+  try {
+    const exists = await prisma.user.findUnique({ where: { email } });
+    if (exists) {
+      console.warn("/api/auth/signup: email already registered", { email });
+      console.timeEnd("signup_handler");
+      return NextResponse.json({ error: "Email already registered" }, { status: 400 });
+    }
+    
+    const hash = await bcrypt.hash(password, 10);
+    const user = await prisma.user.create({ data: { email, passwordHash: hash } });
+    console.timeEnd("signup_handler");
+    console.info("/api/auth/signup: created user", { id: user.id, email: user.email });
+    return NextResponse.json({ id: user.id, email: user.email });
+  } catch (error) {
+    console.error("/api/auth/signup: error creating user", { email, error });
+    console.timeEnd("signup_handler");
+    return NextResponse.json({ error: "Failed to create user" }, { status: 500 });
+  }
 }
