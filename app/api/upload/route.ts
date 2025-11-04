@@ -170,7 +170,7 @@ export async function POST(req: Request) {
       userId,
       game,
       region,
-      clipPath: relPath,
+      videoUrl: relPath,
       status: "completed",
       summary,
       statsJson: JSON.stringify(stats),

@@ -356,20 +356,37 @@ function computeCheatScore(
   return { cheatFlag, cheatScore: Number(finalScore.toFixed(3)) };
 }
 
-export async function analyzeVideo(input: { videoUrl: string }): Promise<AnalysisResult> {
-  const response1 = await fetch(input.videoUrl);
-  if (!response1.body) {
-    throw new Error("Failed to get video stream from URL for metadata extraction");
+export async function analyzeVideo(input: { videoUrl?: string; clipPath?: string }): Promise<AnalysisResult> {
+  if (!input.videoUrl && !input.clipPath) {
+    throw new Error('analyzeVideo requires either videoUrl or clipPath');
   }
-  const videoStream1 = response1.body as unknown as NodeJS.ReadableStream;
+
+  // Prepare stream for metadata extraction
+  let videoStream1: NodeJS.ReadableStream;
+  if (input.clipPath) {
+    // Local file path
+    videoStream1 = fs.createReadStream(input.clipPath);
+  } else {
+    const response1 = await fetch(input.videoUrl!);
+    if (!response1.body) {
+      throw new Error("Failed to get video stream from URL for metadata extraction");
+    }
+    videoStream1 = response1.body as unknown as NodeJS.ReadableStream;
+  }
 
   const meta = await extractMetadata(videoStream1);
 
-  const response2 = await fetch(input.videoUrl);
-  if (!response2.body) {
-    throw new Error("Failed to get video stream from URL for frame sampling");
+  // Prepare stream for frame sampling
+  let videoStream2: NodeJS.ReadableStream;
+  if (input.clipPath) {
+    videoStream2 = fs.createReadStream(input.clipPath);
+  } else {
+    const response2 = await fetch(input.videoUrl!);
+    if (!response2.body) {
+      throw new Error("Failed to get video stream from URL for frame sampling");
+    }
+    videoStream2 = response2.body as unknown as NodeJS.ReadableStream;
   }
-  const videoStream2 = response2.body as unknown as NodeJS.ReadableStream;
 
   const frames = await sampleFrames(videoStream2, 10);
   const detections = frames.length ? await detectObjects(frames) : [];

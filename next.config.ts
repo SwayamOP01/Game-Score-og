@@ -1,13 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // Only use static export for production builds
-  ...(process.env.NODE_ENV === 'production' ? {
-    output: 'export', // Required for Netlify static deployment
-    images: {
-      unoptimized: true, // Required for static export
-    },
-  } : {}),
+  // Do NOT use static export; we rely on Netlify's Next.js plugin to deploy server routes
+  images: {
+    unoptimized: true,
+  },
   outputFileTracingExcludes: {
     "**/*": [
       "public/uploads/**",

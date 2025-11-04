@@ -38,8 +38,8 @@ export default async function DashboardPage() {
       }
 
       // Attempt to remove the uploaded clip from disk to avoid orphan files
-      if (a.clipPath) {
-        const rel = a.clipPath.replace(/^\/+/, "");
+      if (a.videoUrl && a.videoUrl.startsWith("/")) {
+        const rel = a.videoUrl.replace(/^\/+/, "");
         const abs = path.join(process.cwd(), "public", rel);
         try {
           await fs.unlink(abs);

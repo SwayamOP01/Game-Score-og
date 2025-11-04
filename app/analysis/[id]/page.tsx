@@ -30,7 +30,7 @@ export default async function AnalysisPage({ params }: { params: Promise<{ id: s
       <div className="text-sm text-zinc-400">{analysis.game} • {analysis.region} • {new Date(analysis.createdAt).toLocaleString()}</div>
       <div className="grid md:grid-cols-2 gap-6">
         <div className="card p-2">
-          <video src={analysis.clipPath} controls className="w-full rounded" />
+          <video src={analysis.videoUrl} controls className="w-full rounded" />
         </div>
         <div className="space-y-4">
           <div className="card p-4 space-y-2">
